@@ -1,73 +1,83 @@
-# Pico-GB (RP2040 Game Boy Emulator)
+# KemonGB (RP2040 Game Boy Emulator)
 
-This project is a modified version of the [Pico-GB / RP2040-GB](https://github.com/YouMakeTech/Pico-GB) emulator, customized to support **ST7735** displays and specific SD card wiring configurations.
+**KemonGB** is a custom Game Boy (DMG) emulator for the **Raspberry Pi Pico (RP2040)**. It is a modified version of the [Pico-GB / RP2040-GB](https://github.com/YouMakeTech/Pico-GB) project, optimized for **ST7735 displays** and specific hardware configurations.
 
-Powered by the RP2040 microcontroller (Raspberry Pi Pico), it emulates the original Game Boy (DMG) with features like:
-*   **ST7735 Display** support (128x160)
-*   **SD Card** support for loading ROMs
-*   **Overclocking** (266MHz) for smooth 60fps emulation
-*   **Sound** support (I2S)
+![Game Boy](https://img.shields.io/badge/Platform-RP2040-c81818)
+![Status](https://img.shields.io/badge/Status-Active-brightgreen)
+
+## ✨ Features
+
+*   **Core Emulation**: Efficient emulation of the original Game Boy (DMG) hardware.
+*   **Display**: Support for **ST7735** LCDs (128x160 resolution).
+*   **Storage**: **SD Card** support for loading ROMs via SPI.
+*   **Performance**: run at **60fps** with RP2040 overclocked to **266MHz**.
+*   **Audio**: I2S audio output support (e.g., PCM5102, MAX98357A).
+*   **Controls**: Full gamepad support using direct GPIO mapping.
 
 ---
 
-## 🔌 Pinout Configuration
-
-### SD Card (SPI Mode)
-| SD Card Pin | RP2040 GPIO | Function     |
-|-------------|-------------|--------------|
-| **SCK**     | **GP14**    | SPI Clock    |
-| **MOSI**    | **GP15**    | SPI TX       |
-| **MISO**    | **GP12**    | SPI RX       |
-| **CS**      | **GP13**    | Chip Select  |
-| **VCC**     | **3.3V**    | Power (3v3)  |
-| **GND**     | **GND**     | Ground       |
-
-> **Note:** The SPI Baud rate for the SD card is set to **1 MHz** to ensure stability on breadboards.
+## 🔌 Hardware Wiring
 
 ### LCD Display (ST7735)
-| LCD Pin | RP2040 GPIO | Function      |
-|---------|-------------|---------------|
-| **CS**  | **GP17**    | Chip Select   |
-| **SCK** | **GP18**    | SPI Clock     |
-| **SDA** | **GP19**    | MOSI / Data   |
-| **DC**  | **GP20**    | Data/Command  |
-| **RST** | **GP21**    | Reset         |
-| **BL**  | **GP22**    | Backlight     |
 
-### Buttons (Game Boy)
+| LCD Pin | RP2040 GPIO | Function     |
+| :--- | :--- | :--- |
+| **CS** | **GP17** | Chip Select |
+| **SCK** | **GP18** | SPI Clock |
+| **SDA** (MOSI) | **GP19** | SPI TX / Data |
+| **DC** | **GP20** | Data/Command |
+| **RST** | **GP21** | Reset |
+| **BL** | **GP22** | Backlight |
+
+### SD Card (SPI Mode)
+
+| SD Pin | RP2040 GPIO | Function |
+| :--- | :--- | :--- |
+| **MISO** | **GP12** | SPI RX |
+| **CS** | **GP13** | Chip Select |
+| **SCK** | **GP14** | SPI Clock |
+| **MOSI** | **GP15** | SPI TX |
+| **VCC** | **3.3V** | Power |
+| **GND** | **GND** | Ground |
+
+> **Note**: The SD card SPI baud rate is configured to **1 MHz** for improved stability on breadboards.
+
+### Controls (Buttons)
+
 | Button | GPIO |
-|--------|------|
-| UP     | GP2  |
-| DOWN   | GP3  |
-| LEFT   | GP4  |
-| RIGHT  | GP5  |
-| A      | GP6  |
-| B      | GP7  |
-| SELECT | GP8  |
-| START  | GP9  |
+| :--- | :--- |
+| **UP** | GP2 |
+| **DOWN** | GP3 |
+| **LEFT** | GP4 |
+| **RIGHT** | GP5 |
+| **A** | GP6 |
+| **B** | GP7 |
+| **SELECT** | GP8 |
+| **START** | GP9 |
 
-### Audio (I2S - MAX98357A)
-| Pin  | GPIO |
-|------|------|
-| DIN  | GP26 |
-| BCLK | GP27 |
-| LRC  | GP28 |
+### Audio (I2S)
+
+| I2S Pin | GPIO | Function |
+| :--- | :--- | :--- |
+| **DIN** | GP26 | Data In |
+| **BCLK** | GP27 | Bit Clock |
+| **LRC** | GP28 | Left/Right Clock (Word Select) |
 
 ---
 
-## 🛠️ How to Build
+## 🛠️ Build Instructions
 
 ### Prerequisites
-*   **CMake** (3.13 or newer)
-*   **ARM GCC Toolchain** (`arm-none-eabi-gcc`)
-*   **Raspberry Pi Pico SDK** installed and configured in your environment.
+*   CMake (3.13+)
+*   ARM GCC Toolchain (`arm-none-eabi-gcc`)
+*   Raspberry Pi Pico SDK
 
-### Build Steps (Command Line)
+### Steps
 
 1.  **Clone the Repository**
     ```bash
     git clone --recursive <repository-url>
-    cd Pico-GB
+    cd KemonGB
     ```
 
 2.  **Create Build Directory**
@@ -79,31 +89,40 @@ Powered by the RP2040 microcontroller (Raspberry Pi Pico), it emulates the origi
 3.  **Configure CMake**
     ```bash
     cmake -G "Ninja" ..
+    # On Linux/Mac: cmake ..
     ```
-    *(Note: On Windows, `-G "Ninja"` is recommended. On Mac/Linux, you can usually just run `cmake ..`)*
 
-4.  **Compile**
+4.  **Build**
     ```bash
     cmake --build .
     ```
 
-
-5.  **Output**
-    The build will generate a file named `RP2040_GB.uf2` in the `build` directory.
+5.  **Flash**
+    *   Connect your Pico while holding **BOOTSEL**.
+    *   Copy the generated `RP2040_GB.uf2` to the mounted RPI-RP2 drive.
 
 ---
 
-## 🎮 How to Use
+## 🎮 Usage
 
-1.  **Prepare SD Card**: Code assumes a FAT32 micro SD card.
-2.  **Add Games**: Copy your Game Boy ROMs (`.gb` files) to the **root** of the SD card.
-3.  **Flash Pico**:
-    *   Hold the **BOOTSEL** button on the Pico.
-    *   Connect it to PC via USB.
-    *   Copy `RP2040_GB.uf2` to the `RPI-RP2` drive.
-4.  **Play**: The device will reboot, mount the SD card, and show the ROM selection menu.
+1.  Format your MicroSD card to **FAT32**.
+2.  Copy your Game Boy ROMs (`.gb` files) to the **root** directory of the SD card.
+3.  Insert the SD card into the device and power it on.
+4.  Use the D-Pad to select a game and press **A** to launch.
+    *   **SELECT + START**: Return to menu / Save RAM.
+    *   **SELECT + UP/DOWN**: Adjust Volume.
+    *   **SELECT + LEFT/RIGHT**: Change Palette.
+    *   **SELECT + A**: Toggle Fast Forward (Frame Skip).
+
+> **Development Note**: Check `src/main.c` if you wish to change the default behavior (e.g., auto-loading a specific ROM for testing).
 
 ---
 
 ## ⚠️ Disclaimer
-This project overclocks the RP2040 to 266MHz. While generally safe, please use at your own risk. Ensure your wiring is correct (especially 3.3V for SD cards) to avoid damaging hardware.
+
+This project overclocks the RP2040 to **266MHz**. While generally safe, this exceeds the official specification. Ensure proper power supply and wiring.
+
+## Credits
+
+*   Based on [Pico-GB](https://github.com/YouMakeTech/Pico-GB) by **YouMakeTech**.
+*   Modified by **Kiki Ginanjar** (KemonGB).
